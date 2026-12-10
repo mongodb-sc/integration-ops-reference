@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How the accuracy numbers are computed</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1920px; height: 1080px; background: #001E2B; color: #E7F0F5;
+         font-family: "Euclid Circular A", "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
+  .slide { position: relative; width: 1920px; height: 1080px; padding: 48px 72px 40px; }
+  h1 { font-size: 46px; font-weight: 600; color: #fff; letter-spacing: -.5px; }
+  h1 span { color: #00ED64; }
+  .sub { font-size: 23px; color: #9fc3d4; margin-top: 8px; }
+  .flow { display: grid; grid-template-columns: 1fr 60px 1fr 60px 1.25fr; align-items: stretch; margin-top: 30px; }
+  .card { border-radius: 16px; padding: 20px 24px; }
+  .arrow { color: #7fa8bc; font-size: 40px; display: flex; align-items: center; justify-content: center; }
+  .tag { font-size: 15px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; }
+  .k { background: rgba(255,183,3,.08); border: 2px solid #ffb703; } .k .tag { color: #ffb703; }
+  .v { background: rgba(0,180,216,.08); border: 2px solid #00b4d8; } .v .tag { color: #48cae4; }
+  .g { background: rgba(0,237,100,.07); border: 2px solid #00ED64; } .g .tag { color: #00ED64; }
+  p, li { font-size: 19px; line-height: 1.35; color: #dbe8ef; }
+  ul { list-style: none; } li { margin-bottom: 7px; padding-left: 20px; position: relative; }
+  li::before { content: "›"; position: absolute; left: 3px; color: #7fa8bc; }
+  b { color: #fff; }
+  .rule { font-family: "JetBrains Mono", Menlo, monospace; font-size: 16px; color: #00ED64; line-height: 1.5; margin-top: 8px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0 7px; margin-top: 24px; }
+  th { text-align: left; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: #7fa8bc; padding: 0 16px 2px; }
+  td { background: rgba(0,51,69,.55); padding: 11px 16px; font-size: 19px; line-height: 1.3; color: #dbe8ef; vertical-align: top; }
+  td:first-child { border-radius: 10px 0 0 10px; border-left: 4px solid #00ED64; color: #fff; font-weight: 600; width: 360px; }
+  td:last-child { border-radius: 0 10px 10px 0; color: #00ED64; font-weight: 600; width: 330px; font-family: "JetBrains Mono", Menlo, monospace; font-size: 17px; }
+  td code { font-family: "JetBrains Mono", Menlo, monospace; font-size: 16px; color: #9fd9ff; }
+  .ex { margin-top: 18px; border: 2px dashed #3d6e80; border-radius: 14px; padding: 16px 22px; }
+  .ex .tag { color: #9fc3d4; } .ex .m { font-family: "JetBrains Mono", Menlo, monospace; font-size: 18px; color: #dbe8ef; line-height: 1.6; }
+  .ex .m b { color: #00ED64; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 30px; display: flex; gap: 40px; font-size: 17px; color: #9fc3d4; line-height: 1.35; }
+  .foot div { flex: 1; } .foot b { color: #ffb703; }
+</style>
+</head>
+<body>
+<div class="slide">
+  <h1><span>How accuracy is computed</span> — every warning/error, graded against an answer key</h1>
+  <div class="sub">First pass: what the assistant said before any reviewer correction. Re-checked independently by <b>./demo validate-ops</b> (115 checks).</div>
+
+  <div class="flow">
+    <div class="card k"><div class="tag">1 · The answer key</div>
+      <p>Every synthetic event comes from a template with a known answer: <b>real or noise</b>, and for a real problem its <b>category</b>
+        (e.g. authentication, missing_file). Stored on the event, <b>never shown to the LLM</b>.</p></div>
+    <div class="arrow">→</div>
+    <div class="card v"><div class="tag">2 · The assistant's verdict per event</div>
+      <ul><li><b>Filtered by a rule</b> → verdict: noise</li>
+        <li><b>Inside an issue</b> → the issue's first-pass verdict and category (all events of the issue share it)</li></ul></div>
+    <div class="arrow">→</div>
+    <div class="card g"><div class="tag">3 · Grade each event against its own label</div>
+      <div class="rule">correct     = verdict matches<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(+ category, if real)<br>
+        missed      = real → called noise<br>false alarm = noise → called real</div></div>
+  </div>
+
+  <table>
+    <tr><th>Number on screen</th><th>Computed as</th><th>Validated</th></tr>
+    <tr><td>Accuracy, every warning/error</td><td>correct events ÷ all warnings/errors of all nights (≈2,000), rule-filtered ones included</td><td>99.75–99.95%</td></tr>
+    <tr><td>Issues the LLM analysed</td><td>issues the LLM analysed <b>that night</b> (not reused) whose verdict + category match the issue's label ÷ those issues — the fair measure of the model</td><td>62/63 (98.4%)<br>94.5% with no review</td></tr>
+    <tr><td>Real problems missed</td><td>events of real problems filtered by a rule or called noise</td><td>0 in every run</td></tr>
+    <tr><td>False alarms</td><td>noise events flagged as needing a person</td><td>1–5 events / week</td></tr>
+    <tr><td>Cost / accuracy ladder</td><td>each configuration run on the whole of last night and graded on the <b>same</b> ~283 warnings/errors — no sampling</td><td>LLM-only 68–90% → full pipeline 100%</td></tr>
+  </table>
+
+  <div class="ex"><div class="tag">Worked example</div><div class="m">
+    Last night: 221 rule-filtered events, all noise ✓ + 62 events in 14 issues, all graded right ✓ → 283 / 283 = <b>100%</b><br>
+    First night (no history yet): one issue of reworded "connection reset … completed" retries called real → 5 false-alarm events<br>
+    All 7 nights: 2,017 of 2,022 warnings/errors correct = <b>99.75%</b> · 0 missed · 5 false alarms · LLM-analysed issues 62 / 63</div></div>
+
+  <div class="foot">
+    <div><b>Why "first pass"?</b> Each morning the (simulated) reviewer validates or corrects analyses using the answer key, and later nights
+      reuse the validated ones — so reused issues are right by construction. That's why the model is judged on issues it analysed itself,
+      and why we also ran a week with no review at all: 94.5%.</div>
+    <div><b>Limits.</b> The data is synthetic; the noise rules are exact by construction. Severity, cause and fix text aren't graded.
+      On real logs: label a sample, run the same harness. Repeated over 7 regenerations (3 data seeds, weekday and weekend) — VALIDATION.md.</div>
+  </div>
+</div>
+</body>
+</html>

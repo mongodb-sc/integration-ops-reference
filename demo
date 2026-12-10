@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# ./demo doctor | setup | start | live | rehearse | validate — see scripts/demo.py
+set -euo pipefail
+cd "$(dirname "$0")"
+command -v uv >/dev/null 2>&1 || { echo "Install uv first: https://docs.astral.sh/uv/"; exit 1; }
+uv sync --quiet --extra dev
+exec .venv/bin/python scripts/demo.py "$@"

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Integration Ops Assistant — the overnight triage and the morning digest</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1920px; height: 1080px; background: #001E2B; color: #E7F0F5;
+         font-family: "Euclid Circular A", "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
+  .slide { position: relative; width: 1920px; height: 1080px; padding: 44px 72px 40px; }
+  h1 { font-size: 48px; font-weight: 600; color: #fff; letter-spacing: -.5px; }
+  h1 span { color: #00ED64; }
+  .sub { font-size: 24px; color: #9fc3d4; margin-top: 10px; }
+  .row { display: grid; grid-template-columns: 330px 1fr 340px; gap: 26px; margin-top: 28px; height: 840px; }
+  .col { border-radius: 18px; padding: 22px 24px; position: relative; }
+  .tag { font-size: 15px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
+  .title { font-size: 29px; font-weight: 600; margin: 4px 0 2px; color: #fff; }
+  .owns { font-size: 18px; color: #b8d3df; margin-bottom: 14px; line-height: 1.35; }
+  ul { list-style: none; }
+  li { font-size: 18px; line-height: 1.3; margin: 0 0 7px 0; padding-left: 22px; position: relative; color: #dbe8ef; }
+  li::before { content: "›"; position: absolute; left: 4px; color: currentColor; opacity: .7; }
+  .src { background: rgba(255,255,255,.04); border: 2px solid #3d4f58; }
+  .src .tag { color: #9fb7c3; }
+  .people { background: rgba(255,183,3,.07); border: 2px solid #ffb703; margin-top: 18px; }
+  .left { display: flex; flex-direction: column; height: 840px; } .left .people { flex: 1; }
+  .people .tag { color: #ffb703; }
+  .center { display: grid; grid-template-rows: auto 1fr; gap: 20px; }
+  .app { background: rgba(0,180,216,.08); border: 2px solid #00b4d8; }
+  .app .tag { color: #48cae4; }
+  .mdb { background: rgba(0,237,100,.08); border: 2px solid #00ED64; }
+  .mdb .tag { color: #00ED64; }
+  .llm { background: rgba(157,78,221,.10); border: 2px solid #b07ce8; }
+  .llm .tag { color: #c9a2f2; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px; }
+  .step { background: rgba(0,30,43,.7); border: 1px solid rgba(72,202,228,.45); border-radius: 12px; padding: 12px 13px; }
+  .step b { display: block; font-size: 19px; color: #fff; margin-bottom: 4px; }
+  .step .n { display: inline-block; width: 28px; height: 28px; border-radius: 50%; background: #00b4d8; color: #001E2B;
+             font-weight: 700; font-size: 16px; text-align: center; line-height: 28px; margin-right: 6px; }
+  .step p { font-size: 16px; color: #c4dbe5; line-height: 1.3; }
+  .step .cost { margin-top: 6px; font-size: 14px; font-family: "JetBrains Mono", Menlo, monospace; color: #00ED64; }
+  .step .cost.llmc { color: #c9a2f2; }
+  .atl { margin-top: 6px; font-size: 13.5px; color: #001E2B; background: #00ED64; border-radius: 6px; padding: 2px 7px; display: inline-block; font-weight: 600; line-height: 1.3; }
+  .morning { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .colls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; margin-top: 6px; }
+  .coll { font-family: "JetBrains Mono", Menlo, monospace; font-size: 16px; color: #00ED64; }
+  .coll span { font-family: "Euclid Circular A", "Helvetica Neue", Arial, sans-serif; color: #c4dbe5; font-size: 16px; }
+  .computes { margin-top: 14px; font-size: 17px; color: #dbe8ef; line-height: 1.4; }
+  .computes b { color: #00ED64; font-weight: 600; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 18px; display: flex; justify-content: space-between;
+          font-size: 17px; color: #7fa8bc; }
+  .legend span { margin-left: 22px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .arrow { color: #7fa8bc; font-size: 16px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="slide">
+  <h1><span>MongoDB remembers.</span> The app orchestrates. The LLM reasons. People decide.</h1>
+  <div class="sub">Integration Ops Assistant — Atlas is the context layer: it stores, searches, embeds, reranks, streams and meters, on Azure</div>
+
+  <div class="row">
+    <!-- left: source + people -->
+    <div class="left">
+      <div class="col src">
+        <div class="tag">Source</div>
+        <div class="title">Integration platform</div>
+        <div class="owns">Owns: running the integrations (HR system → payroll, benefits, banks, vendors)</div>
+        <ul>
+          <li>Runs ~50 integrations, 01:00–05:30</li>
+          <li>Writes each run's event</li>
+          <li>Executes fixes: re-run, reprocess</li>
+        </ul>
+        <div class="arrow">→ events land in MongoDB</div>
+      </div>
+      <div class="col people">
+        <div class="tag">People</div>
+        <div class="title">Integrations support team</div>
+        <div class="owns">Owns: decisions, runbooks and the category taxonomy</div>
+        <ul>
+          <li>Reads the 8 am digest — ~9 cards</li>
+          <li>Opens a card: evidence, cause, fix</li>
+          <li>Runs the fix (demo: recorded only)</li>
+          <li>Validates or corrects each analysis — only validated ones are reused</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- center: app + mongodb -->
+    <div class="center">
+      <div class="col app">
+        <div class="tag">App — orchestrates (application code, any stack)</div>
+        <div class="owns">Owns: the sequence, the rules and the screens — not the data</div>
+        <div class="steps">
+          <div class="step"><b><span class="n">1</span>Normalize</b><p>Strip IDs, dates, numbers → one signature per kind of error</p><div class="cost">0 tokens</div><div class="atl">Atlas: event queries</div></div>
+          <div class="step"><b><span class="n">2</span>Filter noise</b><p>Rules: retry succeeded, empty delta, no file on an off-day, maintenance — ~80% stop here</p><div class="cost">0 tokens</div><div class="atl">Atlas: schedules</div></div>
+          <div class="step"><b><span class="n">3</span>Group</b><p>One issue per integration + signature (35 events → 1 issue)</p><div class="cost">0 tokens</div><div class="atl">Atlas: indexed queries</div></div>
+          <div class="step"><b><span class="n">4</span>Reuse?</b><p>Validated, same integration / code, ≤ 7 days, runbook unchanged → reuse</p><div class="cost">reuse: $0</div><div class="atl">Atlas: filtered Vector Search</div></div>
+          <div class="step"><b><span class="n">5</span>Gather context</b><p>Schedule, 7-day history, similar past incidents, relevant runbooks</p><div class="cost">0 tokens</div><div class="atl">Atlas: hybrid search, rerank, Automated Embedding</div></div>
+          <div class="step"><b><span class="n">6</span>Ask the LLM</b><p>Only new or changed issues; JSON verdict back</p><div class="cost llmc">1 call / new issue</div><div class="atl">Atlas: token ledger per call</div></div>
+          <div class="step"><b><span class="n">7</span>Record</b><p>Store the analysis, tokens and cost; build the 8 am digest</p><div class="cost">0 tokens</div><div class="atl">Atlas: documents + TTL</div></div>
+          <div class="step"><b><span class="n">8</span>Troubleshoot</b><p>Card → evidence, events, runbooks used, “Run the fix”</p><div class="cost">0 tokens</div><div class="atl">Atlas: lookups by id</div></div>
+        </div>
+      </div>
+
+      <div class="col mdb">
+        <div class="tag">MongoDB Atlas — remembers and computes (use as is, on Azure)</div>
+        <div class="owns">Owns: the source of truth — events, analyses, team knowledge, reusable answers, cost</div>
+        <div class="colls">
+          <div class="coll">integration_runs <span>— events</span></div>
+          <div class="coll">integrations <span>— schedule, owner</span></div>
+          <div class="coll">incidents <span>— LLM analyses, status, reviews</span></div>
+          <div class="coll">knowledge <span>— runbooks, taxonomy (versioned)</span></div>
+          <div class="coll">semantic_cache <span>— reusable answers + what they used</span></div>
+          <div class="coll">token_ledger · turns · fix_actions <span>— cost, fixes</span></div>
+        </div>
+        <div class="computes"><b>Stores</b> everything the app reads and writes — the app keeps no state of its own.</div>
+        <div class="computes"><b>Built in:</b> hybrid search (Vector Search + Atlas Search, fused and reranked by Voyage) · Automated Embedding ·
+          reusable answers as documents (review status + what they used) · token &amp; cost ledger · change streams (live mode) ·
+          durable workflow state (LangGraph checkpoints) — on one copy of the data.</div>
+        
+      </div>
+    </div>
+
+    <!-- right: llm -->
+    <div class="col llm">
+      <div class="tag">LLM — reasons</div>
+      <div class="title">Enterprise-approved model</div>
+      <div class="owns">Owns: the judgment for one issue — not the data, the history or the score</div>
+      <ul>
+        <li>Called once per <b>new</b> issue (~10 a night), never for noise or reused issues</li>
+        <li>Gets: log lines + context from MongoDB + the team's taxonomy and instructions</li>
+        <li>Returns JSON: real issue or noise, category, severity, cause, fix, confidence</li>
+        <li>Can propose a new category — a person approves it</li>
+        <li>Never sees the answer key; accuracy is measured, not self-reported</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div>Live mode: a change stream triages each event in seconds · Demo data: synthetic Workday-style events with a hidden answer key · gpt-4o-mini · Atlas 9.0</div>
+    <div class="legend"><span><i class="dot" style="background:#00ED64"></i>MongoDB</span><span><i class="dot" style="background:#00b4d8"></i>App code</span><span><i class="dot" style="background:#b07ce8"></i>LLM</span><span><i class="dot" style="background:#ffb703"></i>People</span></div>
+  </div>
+</div>
+</body>
+</html>
