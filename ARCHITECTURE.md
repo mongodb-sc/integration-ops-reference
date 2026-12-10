@@ -28,6 +28,25 @@ code that does it, and why it's done in the database. File references are to thi
 | `conversation_checkpoints`, `conversation_writes` | chat thread (LangGraph checkpoint) | `MongoDBSaver` via `Conversation.ask` | the chat's history window |
 | `live_state`, `live_log`, `fix_actions` | live worker state (resume token), processed event, "Run the fix" request | `LiveRunner`, troubleshooting page | Live tab, troubleshooting page |
 
+### Indexes, search indexes and other MongoDB objects
+
+Slide: [`docs/slides/mongodb-objects.png`](docs/slides/mongodb-objects.png).
+
+| Collection | Indexes | Atlas Vector Search / Search | Other |
+|---|---|---|---|
+| `integration_runs` | `day+status` · `integration+ts` · `day+integration+signature` | — | change stream (live mode) |
+| `incidents` | `day+integration` · `run_id` | `incidents_vector_index` (autoEmbed voyage-4 on `text`; filters `integration`, `status`, `real_issue`, `code`) · `incidents_text_index` | `$jsonSchema` validator |
+| `knowledge` | `kind+key+version` · `status+created_at` · `one_latest_per_key` (unique, partial on `is_latest: true`) | `knowledge_vector_index` (filters `kind`, `status`, `is_latest`) · `knowledge_text_index` | writes in transactions |
+| `semantic_cache` | TTL `created_at` 14 d · `user_id+norm` · `scope+norm` | `semantic_cache_vector_index` (filters `user_id`, `scope`, `status`, `as_of`) | — |
+| `token_ledger`, `turns` | `turn_id+call_index` · `created_at` · `day+agent` · `user_id+created_at` | — | — |
+| `conversation_checkpoints`, `conversation_writes` | unique thread/checkpoint · TTL `created_at` 90 d | — | created by `MongoDBSaver` |
+| `short_term_memory`, `long_term_memory` | TTL 7 d · `user_id` · `user_id+norm` (unique, partial) | vector (autoEmbed) + text index on each | library features |
+
+Totals: 19 collections, 9 Atlas Search / Vector Search indexes, 4 TTL indexes, 2 unique partial
+indexes, 1 schema validator. The other collections (`integrations`, `triage_runs`, `ladder_runs`,
+`nights`, `validation_runs`, `live_state`, `live_log`, `fix_actions`, `agent_metadata`) are small and
+use only `_id`.
+
 ## 2. Connection points
 
 ### Ingestion — `integration_ops/ingest.py`

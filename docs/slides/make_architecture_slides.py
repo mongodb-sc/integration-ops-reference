@@ -3,7 +3,7 @@
     uv run python docs/slides/make_architecture_slides.py      # writes *.html + architecture-slides.pptx
     # PNGs: open each HTML at 1920×1080 (the script prints a headless-Chrome command)
 
-Slides: use-case, connection-points, swimlane, configuration.
+Slides (in order): use-case, swimlane, connection-points, mongodb-objects, configuration.
 Units are pixels of a 1920×1080 slide (1 px = 0.5 pt in PowerPoint).
 """
 
@@ -294,8 +294,63 @@ def configuration():
     return el
 
 
-SLIDES = [("use-case", use_case), ("connection-points", connection_points), ("swimlane", swimlane),
-          ("configuration", configuration)]
+# ======================================================== 5. MongoDB objects
+OBJECTS = [  # (collections, holds, indexes, search / vector search, also)
+    ("integrations", "Integration catalog: schedule, owner, direction", "—", "—", "joined by $lookup"),
+    ("integration_runs", "Every event: status, code, message, normalized message (signature), answer key",
+     "day + status · integration + ts · day + integration + signature", "—", "change stream (live mode)"),
+    ("incidents", "One analysis per issue per night: LLM JSON, status, rev, tokens, cost, grading",
+     "day + integration · run_id",
+     "incidents_vector_index — autoEmbed voyage-4; filters integration, status, real_issue, code\n"
+     "incidents_text_index — Atlas Search on text", "$jsonSchema validator"),
+    ("knowledge", "Runbooks, known issues, guidelines, taxonomy terms — versioned",
+     "kind + key + version · status + created_at · one_latest_per_key (unique, partial: is_latest)",
+     "knowledge_vector_index — autoEmbed; filters kind, status, is_latest\nknowledge_text_index — Atlas Search",
+     "written in transactions"),
+    ("semantic_cache", "Reusable LLM answers: status, guard fields, as_of, dependencies",
+     "TTL created_at (14 d) · user_id + norm · scope + norm",
+     "semantic_cache_vector_index — autoEmbed on the question; filters user_id, scope, status, as_of", "—"),
+    ("token_ledger · turns", "Every LLM call (tokens, cost) · every analysed issue or chat turn",
+     "turn_id + call_index · created_at · day + agent · user_id + created_at", "—", "cost per day = aggregation"),
+    ("triage_runs · ladder_runs · nights · validation_runs",
+     "Nightly run totals · cost/accuracy ladder · night revision (rev) · validation results", "—", "—",
+     "small; read by aggregation"),
+    ("conversation_checkpoints · conversation_writes", "Chat history (LangGraph MongoDBSaver)",
+     "thread + checkpoint (unique) · TTL created_at (90 d)", "—", "created by MongoDBSaver"),
+    ("short_term_memory · long_term_memory", "Chat session summaries · facts about the user (library features)",
+     "TTL created_at (7 d) · user_id · user_id + norm (unique, partial)",
+     "vector (autoEmbed) + text index on each", "—"),
+    ("live_state · live_log · fix_actions · agent_metadata",
+     "Live worker state + resume token · processed events · “Run the fix” requests · agent settings", "—", "—", "—"),
+]
+
+
+def mongodb_objects():
+    el = title("What the demo creates in MongoDB", " — collections, indexes, search",
+               "One database (OPS_DB_NAME), created by ./demo setup. 19 collections · 9 Atlas Search / Vector Search "
+               "indexes · 4 TTL indexes · 2 unique partial indexes · 1 schema validator")
+    cols = [(88, 300, "COLLECTION"), (398, 330, "HOLDS"), (740, 440, "INDEXES"),
+            (1192, 430, "ATLAS VECTOR SEARCH / SEARCH"), (1634, 200, "ALSO")]
+    for x, w, h in cols:
+        el.append(text(x, 160, w, 22, [[R(h, 13, CYAN, True)]]))
+    y, h, gap = 186, 78, 6
+    for k, (coll, holds, idx, srch, also) in enumerate(OBJECTS):
+        yy = y + k * (h + gap)
+        el.append(box(72, yy, 1776, h, [], fill=F_ATLAS if srch != "—" else F_CARD,
+                      border=B_ATLAS if srch != "—" else B_CARD, radius=10, bw=1))
+        for (x, w, _), (t, size, color, mono) in zip(cols, [(coll, 15, GREEN, True), (holds, 15, BODY, False),
+                                                           (idx, 14, BODY, True), (srch, 14, WHITE, False),
+                                                           (also, 14, AMBER, False)]):
+            el.append(text(x, yy + 6, w - 12, h - 12, [[R(line, size, color, False, mono)] for line in t.split("\n")],
+                           valign="middle"))
+    el.append(text(72, 1032, 1780, 30, [[R("Created by Triage.setup, MemoryStore.setup, KnowledgeStore.setup, Ledger.setup, "
+                                           "data.generate and MongoDBSaver. Green rows have Atlas Search / Vector Search "
+                                           "indexes. Details: ARCHITECTURE.md §1.", 15, FAINT)]]))
+    return el
+
+
+SLIDES = [("use-case", use_case), ("swimlane", swimlane), ("connection-points", connection_points),
+          ("mongodb-objects", mongodb_objects), ("configuration", configuration)]
 
 
 # ================================================================== renderers
