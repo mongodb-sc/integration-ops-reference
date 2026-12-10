@@ -34,14 +34,14 @@
   .ex .m b { color: #00ED64; }
   .foot { position: absolute; left: 72px; right: 72px; bottom: 30px; display: flex; gap: 40px; font-size: 17px; color: #9fc3d4; line-height: 1.35; }
   .foot div { flex: 1; } .foot b { color: #ffb703; }
-  .ref-tag { position: absolute; top: 12px; right: 72px; font-size: 15px; color: #ffb703; letter-spacing: .5px; font-family: 'Helvetica Neue', Arial, sans-serif; }
+  .ref-tag { position: absolute; top: 8px; right: 72px; font-size: 24px; color: #ffb703; letter-spacing: .5px; font-family: 'Helvetica Neue', Arial, sans-serif; }
 </style>
 </head>
 <body>
 <div class="slide">
   <div class="ref-tag">Reference architecture — not for production · unsupported</div>
   <h1><span>How accuracy is computed</span> — every warning/error, graded against an answer key</h1>
-  <div class="sub">First pass: what the assistant said before any reviewer correction. Re-checked independently by <b>./demo validate-ops</b> (115 checks).</div>
+  <div class="sub">First pass: what the assistant said before any reviewer correction. Re-checked independently by the validation script (115 checks).</div>
 
   <div class="flow">
     <div class="card k"><div class="tag">1 · The answer key</div>

@@ -41,8 +41,8 @@ def badge(x, y, n, fill=CYAN):
 
 
 def title(green, white, sub):
-    return [text(1200, 10, 648, 26, [[R("Reference architecture — not for production · unsupported", 15, AMBER)]],
-                 align="right"),
+    return [text(848, 6, 1000, 34, [[R("Reference architecture — not for production · unsupported", 24, AMBER)]],
+                 align="right"),   # 24 px = 12 pt
             text(72, 40, 1780, 64, [[R(green, 44, GREEN, True), R(white, 44, WHITE, True)]]),
             text(72, 106, 1780, 40, [[R(sub, 22, MUTED)]])]
 

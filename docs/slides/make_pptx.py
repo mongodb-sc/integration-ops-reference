@@ -12,7 +12,7 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Emu, Pt
 
 OUT = Path(__file__).parent / "integration-ops-slides.pptx"
@@ -177,7 +177,8 @@ def main():
     accuracy_slide(prs)
     cost_slide(prs)
     for sl in prs.slides:   # same corner tag as the HTML slides
-        text(sl, 1200, 12, 648, 26, [[R("Reference architecture — not for production · unsupported", 15, AMBER)]])
+        tb = text(sl, 848, 6, 1000, 34, [[R("Reference architecture — not for production · unsupported", 24, AMBER)]])
+        tb.text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT   # 24 px = 12 pt
     prs.save(OUT)
     print(OUT)
 
@@ -240,7 +241,7 @@ def _slide(prs, title_green, title_white, sub):
 def accuracy_slide(prs):
     s = _slide(prs, "How accuracy is computed", " — every warning/error, graded against an answer key",
                "First pass: what the assistant said before any reviewer correction. Re-checked independently by "
-               "./demo validate-ops (115 checks).")
+               "the validation script (115 checks).")
     steps = [("1 · THE ANSWER KEY", AMBER, "1C2A22", [[R("Every synthetic event comes from a template with a known answer: "
                                                      "real or noise, and for a real problem its category. Stored on the "
                                                      "event, never shown to the LLM.", 18)]]),
@@ -336,7 +337,7 @@ def cost_slide(prs):
         y += 122
     text(s, 72, 1000, 1776, 60, [[R("Not included: ", 16, AMBER, True), R(
         "the MongoDB cluster (billed per hour, not per query) and the gateway's actual billing, which may differ from list "
-        "price. Re-check every number with ./demo validate-ops.", 16, MUTED)]])
+        "price. Re-check every number with the validation script.", 16, MUTED)]])
 
 
 if __name__ == "__main__":
