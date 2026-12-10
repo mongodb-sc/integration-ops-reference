@@ -409,6 +409,8 @@ def to_pptx(path: Path) -> None:
     rgb = RGBColor.from_string
     prs = Presentation()
     prs.slide_width, prs.slide_height = px(1920), px(1080)
+    prs.part._element.sldSz.attrib.pop("type", None)   # 16:9 size; drop the template's "screen4x3" label
+    # No speaker notes on purpose: python-pptx's notes master makes Apple's renderers hang.
     for name, fn in SLIDES:
         s = prs.slides.add_slide(prs.slide_layouts[6])
         s.background.fill.solid()

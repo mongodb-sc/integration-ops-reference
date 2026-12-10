@@ -86,6 +86,7 @@ def panel(slide, x, y, w, h, border, fill, tag, title, owns, items, tag_color):
 def main():
     prs = Presentation()
     prs.slide_width, prs.slide_height = px(1920), px(1080)
+    prs.part._element.sldSz.attrib.pop("type", None)   # 16:9 size; drop the template's "screen4x3" label
     s = prs.slides.add_slide(prs.slide_layouts[6])
     s.background.fill.solid()
     s.background.fill.fore_color.rgb = rgb(BG)
@@ -147,17 +148,8 @@ def main():
                                             "Automated Embedding · reusable answers as documents (review status + what "
                                             "they used) · token & cost ledger · change streams (live mode) · durable "
                                             "workflow state (LangGraph checkpoints) — on one copy of the data.", 19)]])
-    s.notes_slide.notes_text_frame.text = (
-        "Per step (collections): "
-        "1–3 read integration_runs, integrations · 4 read semantic_cache, knowledge "
-                                            "(runbook versions) · 5 read integrations, integration_runs, incidents, "
-                                            "knowledge · 6 write token_ledger (each call), semantic_cache (answer, "
-                                            "unreviewed), knowledge (proposed category, if any) · 7 write incidents, turns · "
-                                            "8 read incidents, integration_runs, knowledge; write fix_actions · morning "
-                                            "review → incidents, semantic_cache (validated)"
-        "  Computes: " "counts and 7-day history (aggregation) · embeddings (Automated Embedding) · "
-                                            "hybrid search — vector + text + recency, reranked — in one query · reuse "
-                                            "lookups · TTL expiry")
+    # No speaker notes: python-pptx's built-in notes master makes Apple's renderer (Keynote, Quick
+    # Look, Preview) hang or refuse the file. The per-step collection list is in ARCHITECTURE.md.
 
     # llm
     panel(s, 1508, 170, 340, 840, "B07CE8", "1A1F45", "LLM — reasons", "Enterprise-approved model",
