@@ -109,6 +109,7 @@ days = t.days()
 left, right = st.columns([1, 3], gap="large")
 
 with left:
+    st.caption(":orange[**Reference architecture / demo — not for production, unsupported.**]")
     st.caption("Synthetic HR-system integration logs (Workday-style): 50 integrations, ~2,300 events a "
                "night (~70,000 a month). The answer key is never shown to the LLM.")
     if not days:

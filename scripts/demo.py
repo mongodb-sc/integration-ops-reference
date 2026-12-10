@@ -1,5 +1,7 @@
 """./demo — run the Integration Ops reference.
 
+Reference architecture only — not for production use, and not supported.
+
     ./demo doctor      check .env, MongoDB (version, features) and the LLM
     ./demo setup       synthetic data + 7 nights of triage + the cost/accuracy ladder (~4 min)
                        (--weekend, or --last-night YYYY-MM-DD, sets the newest night)
@@ -32,7 +34,7 @@ def bad(s): print(f"  \033[31m✗\033[0m {s}")
 
 
 def doctor() -> bool:
-    print("Integration Ops reference — prerequisites")
+    print("Integration Ops reference — prerequisites  (reference architecture only: not for production, unsupported)")
     good = True
     theme = ROOT / ".streamlit" / "config.toml"
     dark = theme.exists() and 'base = "dark"' in theme.read_text()
@@ -82,6 +84,7 @@ def main() -> None:
     if a.cmd == "validate":
         sys.exit(run(ROOT / "scripts" / "validate.py", *extra))
     print("Opening the Integration Ops Assistant on http://localhost:8507 (Ctrl-C to stop)")
+    print("Reference architecture only — not for production use, and not supported.")
     os.execvp(sys.executable, [sys.executable, "-m", "streamlit", "run", str(OPS / "app.py"), "--server.port", "8507"])
 
 

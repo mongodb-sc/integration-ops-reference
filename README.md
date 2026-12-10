@@ -1,5 +1,11 @@
 # Integration Ops Assistant — a reference architecture with MongoDB Atlas as the context layer
 
+> **Reference architecture only — not for production use, and not supported.**
+> This repository shows one way to build the pattern with MongoDB Atlas. It is not a MongoDB
+> product, is not covered by any MongoDB support agreement or SLA, and is provided "as is" under
+> the MIT license (no warranty). Review, test and harden anything you reuse — see *Production
+> considerations* in the README.
+
 An assistant that reads the night's integration events (synthetic, Workday-style HR-system
 integrations), filters the false positives, groups what's left into issues, explains each real
 one with a likely cause and fix, and writes the 8 am digest — with **MongoDB Atlas as the
@@ -291,13 +297,32 @@ Not native yet: `MongoDBSaver.prune` isn't implemented in `langgraph-checkpoint-
 so older conversation checkpoints are deleted with one query (the code calls `prune` first and
 falls back).
 
+## Production considerations — what this reference does not do
+
+This is a reference architecture for learning and evaluation, **not production software, and
+unsupported** (no support commitment, SLA or maintenance promise; issues and pull requests may
+not be answered). If you build on it, at least:
+
+- **Security**: add authentication and authorization to the app (it has none, and a single demo
+  user); keep secrets in a secret store, not `.env`; use least-privilege database users, private
+  networking (Private Link / peering) and TLS; review the prompts for prompt-injection exposure.
+- **Data**: replace the synthetic generator with your own ingestion; decide retention (TTL, Online
+  Archive) and what may be sent to the LLM; the answer key and `_truth` fields exist only for evaluation.
+- **Reliability**: run the nightly job and the live worker as managed services with retries,
+  monitoring and alerting (the demo runs the worker as a thread in the app); size the cluster and
+  search nodes for your volume; handle LLM rate limits and outages.
+- **Quality**: label a sample of your own events and measure with `./demo validate` before trusting
+  any accuracy number; recalibrate the vector-score thresholds for your data and embedding model.
+- **Operations**: pin dependencies, scan them for vulnerabilities, and keep MongoDB, drivers and
+  LangChain/LangGraph versions current; "Run the fix" is a stub.
+
 ## Limits
 
 - The data and its answer key are synthetic, so the absolute accuracy (and the 100% of the noise
   rules) won't transfer as is — see VALIDATION.md §4. To measure on real logs: label a sample,
   load it, and run the same `./demo validate`.
 - Severity, cause and fix text aren't graded; the "Run the fix" button only records the request.
-- This is a reference, not a product: no authentication, one demo user, a local Streamlit app.
+- This is a reference, not a product: no authentication, one demo user, a local Streamlit app, no support.
 
 ## License
 

@@ -1,5 +1,11 @@
 # Walkthrough — the Integration Ops Assistant, step by step
 
+> **Reference architecture only — not for production use, and not supported.**
+> This repository shows one way to build the pattern with MongoDB Atlas. It is not a MongoDB
+> product, is not covered by any MongoDB support agreement or SLA, and is provided "as is" under
+> the MIT license (no warranty). Review, test and harden anything you reuse — see *Production
+> considerations* in the README.
+
 A guided tour of the app (`./demo start`, http://localhost:8507) after `./demo setup`. Each
 step says where to click, what you'll see and why; each section ends with what MongoDB does and
 what the application does. `./demo rehearse` runs every step automatically and reports PASS/FAIL.

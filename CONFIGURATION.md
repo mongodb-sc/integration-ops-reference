@@ -1,5 +1,11 @@
 # Configuration — what you can change, and where
 
+> **Reference architecture only — not for production use, and not supported.**
+> This repository shows one way to build the pattern with MongoDB Atlas. It is not a MongoDB
+> product, is not covered by any MongoDB support agreement or SLA, and is provided "as is" under
+> the MIT license (no warranty). Review, test and harden anything you reuse — see *Production
+> considerations* in the README.
+
 Everything domain-specific lives in a few named places. The MongoDB plumbing (collections,
 indexes, aggregations, search) doesn't change when you adapt the rules to your own logs.
 Slide version: [`docs/slides/configuration.png`](docs/slides/configuration.png).

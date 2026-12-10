@@ -1,5 +1,8 @@
 # Validation of the numbers — Integration Ops Assistant
 
+> Reference architecture only — not for production use and not supported. All numbers come from
+> synthetic data; see §4 for what they do and don't say.
+
 Every number the app, `WALKTHROUGH.md`, `README.md` and the slides show was recomputed
 independently and repeated on different data. Validated 2026-12-08 on MongoDB Atlas 9.0.9,
 gpt-4o-mini through an OpenAI-compatible gateway.

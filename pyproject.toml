@@ -1,7 +1,7 @@
 [project]
 name = "integration-ops-reference"
 version = "0.1.0"
-description = "Reference architecture: overnight triage of integration logs with MongoDB Atlas as the context layer"
+description = "Reference architecture (not for production, unsupported): overnight triage of integration logs with MongoDB Atlas as the context layer"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

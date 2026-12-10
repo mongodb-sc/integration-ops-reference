@@ -1,5 +1,11 @@
 # Architecture — where the application connects to MongoDB
 
+> **Reference architecture only — not for production use, and not supported.**
+> This repository shows one way to build the pattern with MongoDB Atlas. It is not a MongoDB
+> product, is not covered by any MongoDB support agreement or SLA, and is provided "as is" under
+> the MIT license (no warranty). Review, test and harden anything you reuse — see *Production
+> considerations* in the README.
+
 The Integration Ops Assistant has three parts with clear ownership:
 
 - **MongoDB Atlas remembers and computes**: every event, analysis, runbook, cached answer and

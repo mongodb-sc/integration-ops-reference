@@ -176,6 +176,8 @@ def main():
     capabilities(prs)
     accuracy_slide(prs)
     cost_slide(prs)
+    for sl in prs.slides:   # same corner tag as the HTML slides
+        text(sl, 1200, 12, 648, 26, [[R("Reference architecture — not for production · unsupported", 15, AMBER)]])
     prs.save(OUT)
     print(OUT)
 
