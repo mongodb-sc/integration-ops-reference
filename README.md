@@ -7,9 +7,12 @@ context layer**: events, past analyses, the team's runbooks and taxonomy, reusab
 the token ledger and the evaluation all in one database, searched and aggregated where they live.
 
 - **How it connects to MongoDB, feature by feature:** [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- **What to change to adapt it (prompts, rules, thresholds, environment):** [`CONFIGURATION.md`](CONFIGURATION.md)
 - **A guided tour of the app:** [`WALKTHROUGH.md`](WALKTHROUGH.md)
 - **How every number was checked:** [`VALIDATION.md`](VALIDATION.md)
-- **Slides:** [`docs/slides/`](docs/slides) (PNG, HTML and an editable PowerPoint)
+- **Slides:** [`docs/slides/`](docs/slides) — architecture: use case, connection points, swim lane,
+  configuration map (`architecture-slides.pptx`, editable; regenerate with `make_architecture_slides.py`);
+  overview and how the numbers are computed (`integration-ops-slides.pptx`)
 
 ![Architecture](docs/slides/architecture-morning-digest.png)
 
