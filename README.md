@@ -23,7 +23,7 @@ Prerequisites:
   **Automated Embedding** (GA on Atlas; on M10+ enable storage auto-scaling) and Atlas Search.
   A dedicated database user with readWrite on the database you choose.
 - An **LLM**: OpenAI, any OpenAI-compatible gateway, or **Azure OpenAI** (see below).
-- Python 3.10+ and [uv](https://docs.astral.sh/uv/).
+- Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 cp .env.example .env          # fill in MONGODB_URI and the LLM settings

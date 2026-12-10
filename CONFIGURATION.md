@@ -70,6 +70,14 @@ Code: `context_layer/llm.py`. Not tested by the authors against a live Azure Ope
 | Ladder configurations | `run.py` · `LADDER` | The cost/accuracy steps. |
 | Live feed | `integration_ops/live.py` · `SCRIPT`, `FEED_SECONDS` | Simulated events for the Live tab. |
 
+## Look and feel — `.streamlit/config.toml`
+
+The dark MongoDB theme (colors, fonts, badge palette) and toolbar settings. Streamlit reads it from
+the folder the app is started in — `./demo start` starts it from the repo root. Without it the app
+falls back to Streamlit's light theme under the app's dark custom CSS. `./demo doctor` checks it's
+there; `tests/test_ui_conventions.py` checks it's the dark theme and that Markdown text escapes `$`
+(two unescaped `$` in one string render as LaTeX).
+
 ## Database user
 
 `./demo setup` creates collections, search indexes and a validator (`collMod`), so it needs a user

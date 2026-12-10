@@ -34,6 +34,10 @@ def bad(s): print(f"  \033[31m✗\033[0m {s}")
 def doctor() -> bool:
     print("Integration Ops reference — prerequisites")
     good = True
+    theme = ROOT / ".streamlit" / "config.toml"
+    dark = theme.exists() and 'base = "dark"' in theme.read_text()
+    (ok if dark else bad)(".streamlit/config.toml (dark theme) present")
+    good &= dark
     for k in ("MONGODB_URI", "LLM_PROVIDER"):
         (ok if os.environ.get(k) else bad)(f"{k} set")
         good &= bool(os.environ.get(k))

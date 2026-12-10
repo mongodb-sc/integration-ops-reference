@@ -1,0 +1,33 @@
+# Hide developer options (rerun, clear cache, deploy) and their keyboard
+# shortcuts — notably "C" (clear cache), which otherwise intercepts Cmd+C copy.
+[client]
+toolbarMode = "viewer"
+
+# Dark "HUD" theme — matches the MongoDB Unpacked demo harness.
+# Palette: Spring Green #00ED64 accent, Evergreen/Space Black #001E2B bg,
+# with brighter multi-accent hues (cyan, purple, coral, amber, orange).
+[theme]
+base = "dark"
+primaryColor = "#00ED64"
+backgroundColor = "#001E2B"
+secondaryBackgroundColor = "#003345"
+textColor = "#E7F0F5"
+linkColor = "#00ED64"
+borderColor = "#12384A"
+baseRadius = "6px"
+
+font = "Outfit:https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+headingFont = "'Chakra Petch':https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+
+# Brighter semantic palette (drives :green/:blue/:violet/:red/:orange[...] and charts).
+greenColor = "#00ED64"
+blueColor = "#00b4d8"
+violetColor = "#9d4edd"
+redColor = "#ef476f"
+orangeColor = "#ff9100"
+yellowColor = "#ffd166"
+grayColor = "#7fa8bc"
+
+# Chart palette (all readable on the dark background).
+chartCategoricalColors = ["#00ED64", "#00b4d8", "#9d4edd", "#ff9100", "#ffd166", "#ef476f"]

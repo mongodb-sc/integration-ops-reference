@@ -1,7 +1,7 @@
 # Backend dependency licenses
 
 Third-party Python packages this project depends on (direct and transitive, including the optional
-`azure` extra), generated with `pip-licenses --from=mixed` from `uv export` on 2026-12-10.
+`azure` extra), generated with `pip-licenses --from=mixed` from `uv export` on 2026-12-10 (refreshed after the dependency security upgrade).
 No GPL, AGPL, SSPL or EUPL dependencies. MPL-2.0 (`certifi`, `orjson`) is weak copyleft at the file
 level and is used unmodified — allowed under the MongoDB Industry Solutions demo policy.
 
@@ -84,7 +84,7 @@ uvx --with-requirements /tmp/req.txt pip-licenses --from=mixed --format=markdown
 | starlette | 1.10.0 | BSD-3-Clause | https://github.com/Kludex/starlette |
 | streamlit | 1.68.0 | Apache-2.0 | https://streamlit.io |
 | tenacity | 9.2.1 | Apache-2.0 | https://github.com/jd/tenacity |
-| tiktoken | 0.14.0 | MIT | https://github.com/openai/tiktoken |
+| tiktoken | 0.14.0 | MIT License | https://github.com/openai/tiktoken |
 | truststore | 0.10.5 | MIT | https://github.com/sethmlarson/truststore |
 | typing-inspection | 0.4.5 | MIT | https://github.com/pydantic/typing-inspection |
 | typing_extensions | 4.16.0 | PSF-2.0 | https://github.com/python/typing_extensions |

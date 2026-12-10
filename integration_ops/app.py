@@ -136,7 +136,7 @@ with left:
             with st.spinner("Triage…"):
                 r = t.run_day(day, TriageConfig())
             st.toast(f"{r['issues']} issues · LLM calls {r['llm_calls']} · reused {r['reused']} · "
-                     f"revalidated {r['revalidated']} · ${r['cost_usd']:.4f}")
+                     f"revalidated {r['revalidated']} · \\${r['cost_usd']:.4f}")
             st.rerun()
         if day and st.button("Simulate morning review", width="stretch",
                              help="Plays the reviewer with the answer key: correct analyses are validated, "
@@ -159,7 +159,7 @@ with left:
         r = db.triage_runs.find_one({"day": day, "label": "full pipeline"}, sort=[("created_at", -1)]) or {}
         if r:
             st.caption(f"Last run of this night: {r['issues']} issues · LLM calls {r['llm_calls']} · reused "
-                       f"{r['reused']} · revalidated {r.get('revalidated', 0)} · ${r['cost_usd']:.4f} · "
+                       f"{r['reused']} · revalidated {r.get('revalidated', 0)} · \\${r['cost_usd']:.4f} · "
                        f"{r['seconds']} s")
 
 if not day:
@@ -192,8 +192,8 @@ with right:
         d0 = datetime.strptime(day, "%Y-%m-%d")
         tt = dg["totals"]
         st.caption(f":material/smart_toy: **Tonight's LLM use:** {tt['llm_calls']} calls · {tt['tokens']:,} tokens · "
-                   f"${tt['cost_usd']:.4f}  ·  :material/recycling: **reused** {tt['reused']} validated analyses → "
-                   f"saved {tt['saved_tokens']:,} tokens / ${tt['saved_cost_usd']:.4f}  ·  the "
+                   f"\\${tt['cost_usd']:.4f}  ·  :material/recycling: **reused** {tt['reused']} validated analyses → "
+                   f"saved {tt['saved_tokens']:,} tokens / \\${tt['saved_cost_usd']:.4f}  ·  the "
                    f"{c['noise_filtered']} rule-filtered events cost 0 tokens")
         st.markdown(f"#### Needs action — {d0:%A %d %b}")
         for r in dg["real"]:
@@ -372,7 +372,7 @@ with right:
         live = get_live(t)
         st.caption("Today's events, triaged **as they arrive**: a MongoDB **change stream** on `integration_runs` "
                    "delivers each new warning/error to a worker, which runs the overnight steps per event, cheapest "
-                   "first — noise rule → group into today's open issue → validated analysis from the cache ($0) → "
+                   "first — noise rule → group into today's open issue → validated analysis from the cache (\\$0) → "
                    "the LLM only for an issue it hasn't seen.")
         b1, b2, b3 = st.columns(3)
         if b1.button(f"Start live feed (~{FEED_SECONDS} s)", type="primary", width="stretch",
@@ -398,7 +398,7 @@ with right:
             m[2].metric("Filtered by rules", s.get("filtered", 0))
             m[3].metric("Grouped", s.get("grouped", 0), help="Same signature as an issue already open today: "
                         "count + 1, no LLM.")
-            m[4].metric("Reused ($0)", s.get("reused", 0))
+            m[4].metric("Reused (\\$0)", s.get("reused", 0))
             m[5].metric("LLM calls", s.get("llm_calls", 0))
             incs = live.incidents()
             if running:
